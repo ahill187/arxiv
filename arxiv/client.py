@@ -10,12 +10,11 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Generator, Iterator
 
 from arxiv.search import Search
-from arxiv.result import Result
+from arxiv.result import Result, MissingFieldError
 from arxiv.utils import _classname, HTTPError, UnexpectedEmptyPageError
 
 if TYPE_CHECKING:
     from typing_extensions import TypedDict
-    import feedparser
 
     class FeedParserDict(TypedDict, total=False):
         id: str
@@ -132,7 +131,7 @@ class Client:
             for entry in feed.entries:
                 try:
                     yield Result._from_feed_entry(entry)
-                except Result.MissingFieldError as e:
+                except MissingFieldError as e:
                     logger.warning("Skipping partial result: %s", e)
             offset += len(feed.entries)
             if offset >= total_results:
