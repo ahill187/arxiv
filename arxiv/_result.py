@@ -94,23 +94,11 @@ class Result:
 
     def __repr__(self) -> str:
         return (
-            "{}(entry_id={}, updated={}, published={}, title={}, authors={}, "
-            "summary={}, comment={}, journal_ref={}, doi={}, "
-            "primary_category={}, categories={}, links={})"
-        ).format(
-            _classname(self),
-            repr(self.entry_id),
-            repr(self.updated),
-            repr(self.published),
-            repr(self.title),
-            repr(self.authors),
-            repr(self.summary),
-            repr(self.comment),
-            repr(self.journal_ref),
-            repr(self.doi),
-            repr(self.primary_category),
-            repr(self.categories),
-            repr(self.links),
+            f"{_classname(self)}(entry_id={self.entry_id}, updated={repr(self.updated)}, "
+            f"published={repr(self.published)}, title={self.title}, authors={repr(self.authors)}, "
+            f"summary={self.summary}, comment={self.comment}, journal_ref={repr(self.journal_ref)}, "
+            f"doi={repr(self.doi)}, primary_category={repr(self.primary_category)}, "
+            f"categories={repr(self.categories)}, links={repr(self.links)})"
         )
 
     def __eq__(self, other: object) -> bool:
@@ -155,7 +143,7 @@ class Result:
         if len(pdf_urls) == 0:
             return None
         elif len(pdf_urls) > 1:
-            logger.warning("Result has multiple PDF links; using %s", pdf_urls[0])
+            logger.warning(f"Result has multiple PDF links; using {pdf_urls[0]}", )
         return pdf_urls[0]
 
     @staticmethod
@@ -198,10 +186,8 @@ class Author:
 
     def __repr__(self) -> str:
         if self.affiliation:
-            return "{}({}, affiliation={})".format(
-                _classname(self), repr(self.name), repr(self.affiliation)
-            )
-        return "{}({})".format(_classname(self), repr(self.name))
+            return f"{_classname(self)}({repr(self.name)}, affiliation={repr(self.affiliation)})"
+        return f"{_classname(self)}({repr(self.name)})"
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, Author):
@@ -241,13 +227,7 @@ class Link:
         return self.href
 
     def __repr__(self) -> str:
-        return "{}({}, title={}, rel={}, content_type={})".format(
-            _classname(self),
-            repr(self.href),
-            repr(self.title),
-            repr(self.rel),
-            repr(self.content_type),
-        )
+        return f"{_classname(self)}({repr(self.href)}, title={repr(self.title)}, rel={repr(self.rel)}, content_type={repr(self.content_type)})"
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, Link):

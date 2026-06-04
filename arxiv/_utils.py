@@ -5,7 +5,7 @@ if TYPE_CHECKING:
 
 def _classname(o: object) -> str:
     """A helper function for use in __repr__ methods: arxiv.Result.Link."""
-    return "arxiv.{}".format(o.__class__.__qualname__)
+    return f"arxiv.{o.__class__.__qualname__}"
 
 
 class MissingFieldError(Exception):
@@ -24,7 +24,7 @@ class MissingFieldError(Exception):
         self.message = "Entry from arXiv missing required info"
 
     def __repr__(self) -> str:
-        return "{}({})".format(_classname(self), repr(self.missing_field))
+        return f"{_classname(self)}({repr(self.missing_field)})"
 
 class ArxivError(Exception):
     """This package's base Exception class."""
@@ -52,7 +52,7 @@ class ArxivError(Exception):
         return (self.__class__, (self.url, self.retry, self.message))
 
     def __str__(self) -> str:
-        return "{} ({})".format(self.message, self.url)
+        return f"{self.message} ({self.url})"
 
 class UnexpectedEmptyPageError(ArxivError):
     """
@@ -83,9 +83,7 @@ class UnexpectedEmptyPageError(ArxivError):
         return (self.__class__, (self.url, self.retry, self.raw_feed))
 
     def __repr__(self) -> str:
-        return "{}({}, {}, {})".format(
-            _classname(self), repr(self.url), repr(self.retry), repr(self.raw_feed)
-        )
+        return f"{_classname(self)}({repr(self.url)}, {repr(self.retry)}, {repr(self.raw_feed)})"
 
 class HTTPError(ArxivError):
     """
@@ -107,15 +105,14 @@ class HTTPError(ArxivError):
         super().__init__(
             url,
             retry,
-            "Page request resulted in HTTP {}".format(self.status),
+            f"Page request resulted in HTTP {self.status}",
         )
 
     def __reduce__(self) -> tuple:
         return (self.__class__, (self.url, self.retry, self.status))
 
     def __repr__(self) -> str:
-        return "{}({}, {}, {})".format(
-            _classname(self), repr(self.url), repr(self.retry), repr(self.status)
-        )
+        return f"{_classname(self)}({repr(self.url)}, {repr(self.retry)}, {repr(self.status)})"
+
 
 

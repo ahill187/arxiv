@@ -95,13 +95,9 @@ class Search:
             return "Search(empty)"
 
     def __repr__(self) -> str:
-        return ("{}(query={}, id_list={}, max_results={}, sort_by={}, sort_order={})").format(
-            _classname(self),
-            repr(self.query),
-            repr(self.id_list),
-            repr(self.max_results),
-            repr(self.sort_by),
-            repr(self.sort_order),
+        return (
+            f"{_classname(self)}(query={repr(self.query)}, id_list={repr(self.id_list)}, "
+            f"max_results={repr(self.max_results)}, sort_by={repr(self.sort_by)}, sort_order={repr(self.sort_order)})"
         )
 
     def _url_args(self) -> dict[str, str]:

@@ -83,11 +83,9 @@ class Client:
         return f"Client(page_size={self.page_size}, delay={self.delay_seconds}s, retries={self.num_retries})"
 
     def __repr__(self) -> str:
-        return "{}(page_size={}, delay_seconds={}, num_retries={})".format(
-            _classname(self),
-            repr(self.page_size),
-            repr(self.delay_seconds),
-            repr(self.num_retries),
+        return (
+            f"{_classname(self)}(page_size={self.page_size}, delay_seconds={self.delay_seconds}, "
+            f"num_retries={self.num_retries})"
         )
 
     def results(self, search: Search, offset: int = 0) -> Iterator[Result]:
@@ -118,9 +116,7 @@ class Client:
             return
         total_results = feed.header.total_results
         logger.info(
-            "Got first page: %d of %d total results",
-            len(feed.results),
-            total_results,
+            f"Got first page: {len(feed.results)} of {total_results} total results"
         )
 
         while feed.results:
@@ -160,9 +156,9 @@ class Client:
             requests.exceptions.ConnectionError,
         ) as err:
             if _try_index < self.num_retries:
-                logger.debug("Got error (try %d): %s", _try_index, err)
+                logger.debug(f"Got error (try {_try_index}): {err}")
                 return self._parse_feed(url, first_page=first_page, _try_index=_try_index + 1)
-            logger.debug("Giving up (try %d): %s", _try_index, err)
+            logger.debug(f"Giving up (try {_try_index}): {err}")
             raise err
 
     def __try_parse_feed(
@@ -182,10 +178,10 @@ class Client:
             since_last_request = datetime.now() - self._last_request_dt
             if since_last_request < required:
                 to_sleep = (required - since_last_request).total_seconds()
-                logger.info("Sleeping: %f seconds", to_sleep)
+                logger.info(f"Sleeping: {to_sleep} seconds")
                 time.sleep(to_sleep)
 
-        logger.info("Requesting page (first: %r, try: %d): %s", first_page, try_index, url)
+        logger.info(f"Requesting page (first: {first_page}, try: {try_index}): {url}")
 
         resp = self._session.get(url, headers={"user-agent": _USER_AGENT})
         self._last_request_dt = datetime.now()
@@ -197,7 +193,7 @@ class Client:
             raise UnexpectedEmptyPageError(url, try_index, feed)
 
         if feed.malformed:
-            logger.warning("Malformed feed; consider handling: %s", feed.error)
+            logger.warning(f"Malformed feed; consider handling: {feed.error}")
 
         return feed
 
