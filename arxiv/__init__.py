@@ -17,6 +17,7 @@ from typing import Generator, Iterator
 
 from . import _feed
 from ._feed import ParsedFeed
+from arxiv._utils import _classname
 
 
 logger = logging.getLogger(__name__)
@@ -674,6 +675,3 @@ class HTTPError(ArxivError):
         )
 
 
-def _classname(o: object) -> str:
-    """A helper function for use in __repr__ methods: arxiv.Result.Link."""
-    return "arxiv.{}".format(o.__class__.__qualname__)
