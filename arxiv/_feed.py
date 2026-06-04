@@ -27,10 +27,12 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import TYPE_CHECKING, Any
 
+from arxiv._result import Author, Link
+
 from lxml import etree
 
 if TYPE_CHECKING:
-    from . import Result
+    from arxiv._result import Result
 
 logger = logging.getLogger(__name__)
 
@@ -103,21 +105,21 @@ def _build_result(entry: Any) -> "Result | None":
 
     title = _text(entry, "atom:title") or ""
 
-    authors: list[Result.Author] = []
+    authors: list[Author] = []
     for a in entry.iterfind("atom:author", _NS):
         name = _text(a, "atom:name") or ""
         affiliations = [
             af.text for af in a.iterfind("arxiv:affiliation", _NS) if af.text is not None
         ]
-        authors.append(Result.Author(name=name, affiliation=affiliations))
+        authors.append(Author(name=name, affiliation=affiliations))
 
-    links: list[Result.Link] = []
+    links: list[Link] = []
     for link in entry.iterfind("atom:link", _NS):
         href = link.get("href")
         if href is None:
             continue
         links.append(
-            Result.Link(
+            Link(
                 href=href,
                 title=link.get("title"),
                 rel=link.get("rel") or "",
