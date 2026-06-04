@@ -1,23 +1,13 @@
-""".. include:: ../README.md"""
-
 from __future__ import annotations
 
 import logging
 import time
-
-from importlib.metadata import PackageNotFoundError, version
-from urllib.parse import urlencode
 from datetime import datetime, timezone
 from calendar import timegm
 from arxiv._utils import _classname
 
 
 logger = logging.getLogger(__name__)
-
-try:
-    __version__ = version("arxiv")
-except PackageNotFoundError:
-    __version__ = "0.0.0+unknown"
 
 _DEFAULT_TIME = datetime.min
 
