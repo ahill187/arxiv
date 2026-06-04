@@ -47,7 +47,7 @@ class Result:
     """When the result was originally published."""
     title: str
     """The title of the result."""
-    authors: list[Result.Author]
+    authors: list[Author]
     """The result's authors, including any `<arxiv:affiliation>` data."""
     summary: str
     """The result abstract."""
@@ -67,7 +67,7 @@ class Result:
     All of the result's categories. See [arXiv: Category
     Taxonomy](https://arxiv.org/category_taxonomy).
     """
-    links: list[Result.Link]
+    links: list[Link]
     """Up to three URLs associated with this result."""
     pdf_url: str | None
     """The URL of a PDF version of this result if present among links."""
@@ -78,14 +78,14 @@ class Result:
         updated: datetime = _DEFAULT_TIME,
         published: datetime = _DEFAULT_TIME,
         title: str = "",
-        authors: list[Result.Author] | None = None,
+        authors: list[Author] | None = None,
         summary: str = "",
         comment: str = "",
         journal_ref: str = "",
         doi: str = "",
         primary_category: str = "",
         categories: list[str] | None = None,
-        links: list[Result.Link] | None = None,
+        links: list[Link] | None = None,
     ):
         """
         Constructs an arXiv search result item.
@@ -163,7 +163,7 @@ class Result:
         return self.pdf_url.replace("/pdf/", "/src/")
 
     @staticmethod
-    def _get_pdf_url(links: list[Result.Link]) -> str | None:
+    def _get_pdf_url(links: list[Link]) -> str | None:
         """
         Finds the PDF link among a result's links and returns its URL.
 
@@ -188,108 +188,108 @@ class Result:
         """
         return datetime.fromtimestamp(timegm(ts), tz=timezone.utc)
 
-    class Author:
+class Author:
+    """
+    A light inner class for representing a result's authors.
+    """
+
+    name: str
+    """The author's name."""
+    affiliation: list[str]
+    """
+    Any `<arxiv:affiliation>` values associated with this author. Most
+    results have no affiliation data and this is an empty list; some
+    results have one or more affiliation strings per author.
+
+    See https://github.com/lukasschwab/arxiv.py/issues/62.
+    """
+
+    def __init__(self, name: str, affiliation: list[str] | None = None):
         """
-        A light inner class for representing a result's authors.
+        Constructs an `Author` with the specified name and (optional)
+        affiliations.
         """
+        self.name = name
+        self.affiliation = affiliation or []
 
-        name: str
-        """The author's name."""
-        affiliation: list[str]
-        """
-        Any `<arxiv:affiliation>` values associated with this author. Most
-        results have no affiliation data and this is an empty list; some
-        results have one or more affiliation strings per author.
+    def __str__(self) -> str:
+        return self.name
 
-        See https://github.com/lukasschwab/arxiv.py/issues/62.
-        """
-
-        def __init__(self, name: str, affiliation: list[str] | None = None):
-            """
-            Constructs an `Author` with the specified name and (optional)
-            affiliations.
-            """
-            self.name = name
-            self.affiliation = affiliation or []
-
-        def __str__(self) -> str:
-            return self.name
-
-        def __repr__(self) -> str:
-            if self.affiliation:
-                return "{}({}, affiliation={})".format(
-                    _classname(self), repr(self.name), repr(self.affiliation)
-                )
-            return "{}({})".format(_classname(self), repr(self.name))
-
-        def __eq__(self, other: object) -> bool:
-            if isinstance(other, Result.Author):
-                return self.name == other.name
-            return False
-
-    class Link:
-        """
-        A light inner class for representing a result's links.
-        """
-
-        href: str
-        """The link's `href` attribute."""
-        title: str | None
-        """The link's title."""
-        rel: str
-        """The link's relationship to the `Result`."""
-        content_type: str | None
-        """The link's HTTP content type."""
-
-        def __init__(
-            self,
-            href: str,
-            title: str | None = None,
-            rel: str = "",
-            content_type: str | None = None,
-        ):
-            """
-            Constructs a `Link` with the specified link metadata.
-            """
-            self.href = href
-            self.title = title
-            self.rel = rel
-            self.content_type = content_type
-
-        def __str__(self) -> str:
-            return self.href
-
-        def __repr__(self) -> str:
-            return "{}({}, title={}, rel={}, content_type={})".format(
-                _classname(self),
-                repr(self.href),
-                repr(self.title),
-                repr(self.rel),
-                repr(self.content_type),
+    def __repr__(self) -> str:
+        if self.affiliation:
+            return "{}({}, affiliation={})".format(
+                _classname(self), repr(self.name), repr(self.affiliation)
             )
+        return "{}({})".format(_classname(self), repr(self.name))
 
-        def __eq__(self, other: object) -> bool:
-            if isinstance(other, Result.Link):
-                return self.href == other.href
-            return False
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, Author):
+            return self.name == other.name
+        return False
 
-    class MissingFieldError(Exception):
+class Link:
+    """
+    A light inner class for representing a result's links.
+    """
+
+    href: str
+    """The link's `href` attribute."""
+    title: str | None
+    """The link's title."""
+    rel: str
+    """The link's relationship to the `Result`."""
+    content_type: str | None
+    """The link's HTTP content type."""
+
+    def __init__(
+        self,
+        href: str,
+        title: str | None = None,
+        rel: str = "",
+        content_type: str | None = None,
+    ):
         """
-        An error indicating an entry is unparseable because it lacks required
-        fields.
+        Constructs a `Link` with the specified link metadata.
         """
+        self.href = href
+        self.title = title
+        self.rel = rel
+        self.content_type = content_type
 
-        missing_field: str
-        """The required field missing from the would-be entry."""
-        message: str
-        """Message describing what caused this error."""
+    def __str__(self) -> str:
+        return self.href
 
-        def __init__(self, missing_field: str):
-            self.missing_field = missing_field
-            self.message = "Entry from arXiv missing required info"
+    def __repr__(self) -> str:
+        return "{}({}, title={}, rel={}, content_type={})".format(
+            _classname(self),
+            repr(self.href),
+            repr(self.title),
+            repr(self.rel),
+            repr(self.content_type),
+        )
 
-        def __repr__(self) -> str:
-            return "{}({})".format(_classname(self), repr(self.missing_field))
+    def __eq__(self, other: object) -> bool:
+        if isinstance(other, Link):
+            return self.href == other.href
+        return False
+
+class MissingFieldError(Exception):
+    """
+    An error indicating an entry is unparseable because it lacks required
+    fields.
+    """
+
+    missing_field: str
+    """The required field missing from the would-be entry."""
+    message: str
+    """Message describing what caused this error."""
+
+    def __init__(self, missing_field: str):
+        self.missing_field = missing_field
+        self.message = "Entry from arXiv missing required info"
+
+    def __repr__(self) -> str:
+        return "{}({})".format(_classname(self), repr(self.missing_field))
 
 
 class SortCriterion(Enum):
