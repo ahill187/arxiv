@@ -8,7 +8,7 @@ from importlib.metadata import PackageNotFoundError, version
 
 from . import _feed
 from ._feed import ParsedFeed
-from arxiv._result import Result
+from arxiv._result import Result, Author, Link
 from arxiv._client import Client
 from arxiv._search import Search
 
