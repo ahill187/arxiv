@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import MagicMock, call, patch
 import arxiv
+import arxiv._utils
 from datetime import datetime, timedelta
 from pytest import approx
 from requests import Response
@@ -15,7 +16,7 @@ def empty_response(code: int) -> Response:
 
 class TestClient(unittest.TestCase):
     def test_invalid_format_id(self):
-        with self.assertRaises(arxiv.HTTPError):
+        with self.assertRaises(arxiv._utils.HTTPError):
             list(arxiv.Client(num_retries=0).results(arxiv.Search(id_list=["abc"])))
 
     def test_invalid_id(self):
@@ -111,14 +112,14 @@ class TestClient(unittest.TestCase):
             search = arxiv.Search(query="quantum")
             return next(broken_client.results(search))
 
-        self.assertRaises(arxiv.HTTPError, broken_get)
+        self.assertRaises(arxiv._utils.HTTPError, broken_get)
 
         for num_retries in [2, 5]:
             broken_client.num_retries = num_retries
             try:
                 broken_get()
                 self.fail("broken_get didn't throw HTTPError")
-            except arxiv.HTTPError as e:
+            except arxiv._utils.HTTPError as e:
                 self.assertEqual(e.status, 500)
                 self.assertEqual(e.retry, broken_client.num_retries)
 
@@ -181,7 +182,7 @@ class TestClient(unittest.TestCase):
         url = client._format_url(arxiv.Search(query="quantum"), 0, 1)
         try:
             client._parse_feed(url)
-        except arxiv.HTTPError:
+        except arxiv._utils.HTTPError:
             pass
         # Should sleep between retries.
         mock_sleep.assert_called()

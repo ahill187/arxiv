@@ -10,10 +10,10 @@ class TestResult(unittest.TestCase):
         self.assertIsNotNone(s)
         self.assertNotEqual(s, "")
 
-    def assert_valid_author(self, a: arxiv.Result.Author):
+    def assert_valid_author(self, a: arxiv.Author):
         self.assert_nonempty(a.name)
 
-    def assert_valid_link(self, link: arxiv.Result.Link):
+    def assert_valid_link(self, link: arxiv.Link):
         self.assert_nonempty(link.href)
 
     def assert_valid_result(self, result: arxiv.Result):
@@ -84,19 +84,19 @@ class TestResult(unittest.TestCase):
         self.assertFalse(result == id)
         # Authors
         name = "some-name"
-        author = arxiv.Result.Author(name)
+        author = arxiv.Author(name)
         self.assertTrue(author == author)
-        self.assertTrue(author == arxiv.Result.Author(name))
-        self.assertTrue(arxiv.Result.Author(name) == author)
-        self.assertFalse(author == arxiv.Result.Author("other"))
+        self.assertTrue(author == arxiv.Author(name))
+        self.assertTrue(arxiv.Author(name) == author)
+        self.assertFalse(author == arxiv.Author("other"))
         self.assertFalse(author == id)
         # Links
         href = "some-href"
-        link = arxiv.Result.Link(href)
+        link = arxiv.Link(href)
         self.assertTrue(link == link)
-        self.assertTrue(link == arxiv.Result.Link(href))
-        self.assertTrue(arxiv.Result.Link(href) == link)
-        self.assertFalse(link == arxiv.Result.Link("other"))
+        self.assertTrue(link == arxiv.Link(href))
+        self.assertTrue(arxiv.Link(href) == link)
+        self.assertFalse(link == arxiv.Link("other"))
         self.assertFalse(link == id)
 
     def test_legacy_ids(self):
