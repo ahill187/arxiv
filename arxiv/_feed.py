@@ -86,8 +86,17 @@ class ParsedFeed:
     error: Exception | None = None
 
 
-def _build_result(entry: Any) -> "Result | None":
-    """Convert a parsed `<entry>` element into a `Result`, or None if invalid."""
+def _build_result(
+    entry: Any,
+    aff_extensive_search: bool = False
+) -> "Result | None":
+    """Convert a parsed `<entry>` element into a `Result`, or None if invalid.
+    
+    Args:
+        entry: An lxml element corresponding to an Atom `<entry>`.
+        aff_extensive_search: If ``True``, search for affiliations in the Kaggle dataset. This
+            may take a long time.
+    """
     # Imported lazily to avoid a circular import; `Result` lives in `arxiv`.
     from . import Result
 
@@ -152,12 +161,17 @@ def _build_result(entry: Any) -> "Result | None":
     )
 
 
-def parse(content: bytes) -> ParsedFeed:
+def parse(content: bytes, aff_extensive_search: bool = False) -> ParsedFeed:
     """Parse an arXiv API Atom response.
 
     Always returns a `ParsedFeed`. If the document is unparseable, returns an
     empty feed with `malformed=True` and `error` set. Individual entries that
     are missing required fields are logged and skipped.
+
+    Args:
+        content: The raw bytes of an Atom XML document returned by the arXiv API.
+        aff_extensive_search: If ``True``, search for affiliations in the Kaggle dataset. This
+            may take a long time.
     """
     if not isinstance(content, (bytes, bytearray)):
         raise TypeError("parse expects bytes")
@@ -200,7 +214,7 @@ def parse(content: bytes) -> ParsedFeed:
 
     results: list["Result"] = []
     for entry_elem in root.iterfind("atom:entry", _NS):
-        result = _build_result(entry_elem)
+        result = _build_result(entry=entry_elem, aff_extensive_search=aff_extensive_search)
         if result is not None:
             results.append(result)
 

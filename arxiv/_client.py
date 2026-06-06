@@ -63,8 +63,15 @@ class Client:
 
     _last_request_dt: datetime | None
     _session: requests.Session
+    _aff_extensive_search: bool
 
-    def __init__(self, page_size: int = 100, delay_seconds: float = 3.0, num_retries: int = 3):
+    def __init__(
+        self,
+        page_size: int = 100,
+        delay_seconds: float = 3.0,
+        num_retries: int = 3,
+        aff_extensive_search: bool = False
+    ):
         """
         Constructs an arXiv API client with the specified options.
 
@@ -78,6 +85,7 @@ class Client:
         self.num_retries = num_retries
         self._last_request_dt = None
         self._session = requests.Session()
+        self._aff_extensive_search = aff_extensive_search
 
     def __str__(self) -> str:
         return f"Client(page_size={self.page_size}, delay={self.delay_seconds}s, retries={self.num_retries})"
@@ -188,7 +196,7 @@ class Client:
         if resp.status_code != requests.codes.OK:
             raise HTTPError(url, try_index, resp.status_code)
 
-        feed = _feed.parse(resp.content)
+        feed = _feed.parse(content=resp.content, aff_extensive_search=self._aff_extensive_search)
         if len(feed.results) == 0 and not first_page:
             raise UnexpectedEmptyPageError(url, try_index, feed)
 
